@@ -1,0 +1,65 @@
+export const incidentsData = [
+  {
+    id: '1',
+    type: 'Alagamento',
+    status: 'Em Análise',
+    time: '1h atrás',
+    location: 'Rua das Flores, 123 - Centro',
+    priority: 'high' as const,
+    description: 'Alagamento após chuva forte',
+    assignedTo: 'Equipe Alpha',
+  },
+  {
+    id: '2',
+    type: 'Queda de Árvore',
+    status: 'Resolvido',
+    time: '3h atrás',
+    location: 'Avenida Principal, 456',
+    priority: 'medium' as const,
+    description: 'Árvore caída bloqueando via',
+    assignedTo: 'Equipe Beta',
+  },
+  {
+    id: '3',
+    type: 'Buraco na Via',
+    status: 'Em Andamento',
+    time: '5h atrás',
+    location: 'Praça Central',
+    priority: 'low' as const,
+    description: 'Buraco com risco de acidente',
+    assignedTo: 'Equipe Gamma',
+  },
+  {
+    id: '4',
+    type: 'Incêndio Pequeno',
+    status: 'Novo',
+    time: '30 min atrás',
+    location: 'Área Industrial',
+    priority: 'high' as const,
+    description: 'Foco de incêndio controlado',
+    assignedTo: 'Equipe Delta',
+  },
+];
+
+export const dashboardStats = {
+  total: 24,
+  inProgress: 8,
+  resolved: 14,
+  critical: 2,
+  monthlyAverage: 45,
+  resolutionRate: '85%',
+  avgResponseTime: '15min',
+};
+
+export const userProfile = {
+  name: 'Fulano Bombeiro',
+  role: 'Administrador',
+  email: 'fulano@bombeiros.gov.br',
+  registration: '2023001',
+  unit: 'Central',
+  phone: '(11) 99999-9999',
+  shift: 'Diurno',
+  experience: '3 anos',
+  incidentsAttended: 156,
+  rating: '⭐⭐⭐⭐⭐',
+};
