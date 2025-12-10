@@ -1,17 +1,16 @@
 {
   "expo": {
-    "name": "my-app",
-    "slug": "my-app",
+    "name": "Bombeiro Mobile",
+    "slug": "bombeiro-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
+    "scheme": "bombeiromobile",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "ios": {
-      "supportsTablet": true
-    },
+    
     "android": {
+      "package": "com.bombeiro.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -19,12 +18,39 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyC-zjhA6M2ZE0nTqLvWbhAF3Mf2d5tMozY"
+        }
+      },
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ]
     },
+    
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bombeiro.mobile",
+      "config": {
+        "googleMapsApiKey": "AIzaSyC-zjhA6M2ZE0nTqLvWbhAF3Mf2d5tMozY"
+      },
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Este app precisa da sua localização para mostrar ocorrências no mapa",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Este app precisa da sua localização para mostrar notificações de ocorrências próximas",
+        "UIBackgroundModes": ["location", "fetch"]
+      }
+    },
+    
     "web": {
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
+    
     "plugins": [
       "expo-router",
       [
@@ -38,11 +64,22 @@
             "backgroundColor": "#000000"
           }
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Este app precisa da sua localização para mostrar ocorrências no mapa e notificações de emergência"
+        }
       ]
     ],
+    
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    
+    "extra": {
+      "googleMapsApiKey": "AIzaSyC-zjhA6M2ZE0nTqLvWbhAF3Mf2d5tMozY"
     }
   }
 }

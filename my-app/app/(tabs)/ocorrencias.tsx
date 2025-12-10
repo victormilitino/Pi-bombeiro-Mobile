@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   TextInput,
 } from 'react-native';
+import { Ionicons, MaterialIcons, FontAwesome5, Feather } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
 import { incidentsData } from '@/constants/Data';
 
@@ -16,12 +17,12 @@ export default function IncidentsScreen() {
   const [activeFilter, setActiveFilter] = useState('all');
   
   const filters = [
-    { id: 'all', label: 'Todas' },
-    { id: 'high', label: 'Alta' },
-    { id: 'medium', label: 'Média' },
-    { id: 'low', label: 'Baixa' },
-    { id: 'active', label: 'Ativas' },
-    { id: 'resolved', label: 'Resolvidas' },
+    { id: 'all', label: 'Todas', icon: 'layers-outline' },
+    { id: 'high', label: 'Alta', icon: 'alert-circle' },
+    { id: 'medium', label: 'Média', icon: 'alert' },
+    { id: 'low', label: 'Baixa', icon: 'information-circle' },
+    { id: 'active', label: 'Ativas', icon: 'activity' },
+    { id: 'resolved', label: 'Resolvidas', icon: 'checkmark-circle' },
   ];
 
   const filteredIncidents = incidentsData.filter(incident => {
@@ -34,21 +35,36 @@ export default function IncidentsScreen() {
     return false;
   });
 
-  const getPriorityColor = (priority: string) => {
+  const getPriorityIcon = (priority: string) => {
     switch (priority) {
-      case 'high': return Colors.priorityHigh;
-      case 'medium': return Colors.priorityMedium;
-      case 'low': return Colors.priorityLow;
-      default: return Colors.muted;
+      case 'high': return { icon: 'fire', iconSet: 'FontAwesome5', color: Colors.priorityHigh };
+      case 'medium': return { icon: 'exclamation-triangle', iconSet: 'FontAwesome5', color: Colors.priorityMedium };
+      case 'low': return { icon: 'info-circle', iconSet: 'FontAwesome5', color: Colors.priorityLow };
+      default: return { icon: 'circle', iconSet: 'Feather', color: Colors.muted };
     }
   };
 
-  const getStatusColor = (status: string) => {
-    if (status.includes('Resolvido')) return Colors.success;
-    if (status.includes('Em Análise')) return Colors.warning;
-    if (status.includes('Em Andamento')) return Colors.info;
-    if (status.includes('Novo')) return Colors.primary;
-    return Colors.muted;
+  const getStatusIcon = (status: string) => {
+    if (status.includes('Resolvido')) return { icon: 'checkmark-circle', color: Colors.success };
+    if (status.includes('Em Análise')) return { icon: 'search', color: Colors.warning };
+    if (status.includes('Em Andamento')) return { icon: 'play-circle', color: Colors.info };
+    if (status.includes('Novo')) return { icon: 'star', color: Colors.primary };
+    return { icon: 'help-circle', color: Colors.muted };
+  };
+
+  const renderIcon = (iconSet: string, icon: string, size: number, color: string) => {
+    switch (iconSet) {
+      case 'Ionicons':
+        return <Ionicons name={icon as any} size={size} color={color} />;
+      case 'MaterialIcons':
+        return <MaterialIcons name={icon as any} size={size} color={color} />;
+      case 'FontAwesome5':
+        return <FontAwesome5 name={icon as any} size={size} color={color} solid />;
+      case 'Feather':
+        return <Feather name={icon as any} size={size} color={color} />;
+      default:
+        return <Ionicons name={icon as any} size={size} color={color} />;
+    }
   };
 
   const handleIncidentPress = (id: string) => {
@@ -59,28 +75,54 @@ export default function IncidentsScreen() {
     console.log('Buscar:', searchQuery);
   };
 
+  const handleAddIncident = () => {
+    console.log('Adicionar nova ocorrência');
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.title}>🚨 Ocorrências</Text>
-        <Text style={styles.subtitle}>
-          {filteredIncidents.length} ocorrências encontradas
-        </Text>
+        <View style={styles.headerRow}>
+          <View style={styles.titleContainer}>
+            <View style={styles.titleIcon}>
+              {renderIcon('Ionicons', 'warning-outline', 32, Colors.primary)}
+            </View>
+            <View>
+              <Text style={styles.title}>Ocorrências</Text>
+              <Text style={styles.subtitle}>
+                {filteredIncidents.length} ocorrência{filteredIncidents.length !== 1 ? 's' : ''} encontrada{filteredIncidents.length !== 1 ? 's' : ''}
+              </Text>
+            </View>
+          </View>
+          <TouchableOpacity style={styles.notificationButton}>
+            {renderIcon('Ionicons', 'notifications-outline', 24, Colors.foreground)}
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Search Bar */}
       <View style={styles.searchContainer}>
-        <Text style={styles.searchIcon}>🔍</Text>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Buscar por localização, tipo..."
-          placeholderTextColor={Colors.muted}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          onSubmitEditing={handleSearch}
-          returnKeyType="search"
-        />
+        <View style={styles.searchInputContainer}>
+          {renderIcon('Ionicons', 'search', 20, Colors.muted)}
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Buscar por localização, tipo..."
+            placeholderTextColor={Colors.muted}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            onSubmitEditing={handleSearch}
+            returnKeyType="search"
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchQuery('')}>
+              {renderIcon('Ionicons', 'close-circle', 20, Colors.muted)}
+            </TouchableOpacity>
+          )}
+        </View>
+        <TouchableOpacity style={styles.filterButton}>
+          {renderIcon('Ionicons', 'options-outline', 24, Colors.foreground)}
+        </TouchableOpacity>
       </View>
 
       {/* Filters */}
@@ -90,23 +132,27 @@ export default function IncidentsScreen() {
         style={styles.filtersContainer}
         contentContainerStyle={styles.filtersContent}
       >
-        {filters.map((filter) => (
-          <TouchableOpacity
-            key={filter.id}
-            style={[
-              styles.filterButton,
-              activeFilter === filter.id && styles.filterButtonActive,
-            ]}
-            onPress={() => setActiveFilter(filter.id)}
-          >
-            <Text style={[
-              styles.filterText,
-              activeFilter === filter.id && styles.filterTextActive,
-            ]}>
-              {filter.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
+        {filters.map((filter) => {
+          const isActive = activeFilter === filter.id;
+          return (
+            <TouchableOpacity
+              key={filter.id}
+              style={[
+                styles.filterPill,
+                isActive && styles.filterButtonActive,
+              ]}
+              onPress={() => setActiveFilter(filter.id)}
+            >
+              {renderIcon('Ionicons', filter.icon, 16, isActive ? Colors.background : Colors.foregroundLight)}
+              <Text style={[
+                styles.filterText,
+                isActive && styles.filterTextActive,
+              ]}>
+                {filter.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </ScrollView>
 
       {/* Incidents List */}
@@ -116,75 +162,81 @@ export default function IncidentsScreen() {
         contentContainerStyle={styles.scrollContent}
       >
         {filteredIncidents.length > 0 ? (
-          filteredIncidents.map((incident) => (
-            <TouchableOpacity
-              key={incident.id}
-              style={styles.incidentCard}
-              onPress={() => handleIncidentPress(incident.id)}
-              activeOpacity={0.7}
-            >
-              <View style={styles.incidentHeader}>
-                <View style={styles.incidentTypeContainer}>
-                  <View style={[
-                    styles.priorityDot, 
-                    { backgroundColor: getPriorityColor(incident.priority) }
-                  ]} />
-                  <Text style={styles.incidentType}>{incident.type}</Text>
-                </View>
-                <View style={[
-                  styles.statusBadge,
-                  { backgroundColor: getStatusColor(incident.status) + '20' }
-                ]}>
-                  <Text style={[
-                    styles.statusText,
-                    { color: getStatusColor(incident.status) }
-                  ]}>
-                    {incident.status}
-                  </Text>
-                </View>
-              </View>
-              
-              <View style={styles.incidentDetails}>
-                <View style={styles.detailRow}>
-                  <Text style={styles.detailIcon}>📍</Text>
-                  <Text style={styles.detailText} numberOfLines={2}>
-                    {incident.location}
-                  </Text>
-                </View>
-                <View style={styles.detailRow}>
-                  <Text style={styles.detailIcon}>⏰</Text>
-                  <Text style={styles.detailText}>{incident.time}</Text>
-                </View>
-                <View style={styles.detailRow}>
-                  <Text style={styles.detailIcon}>👤</Text>
-                  <Text style={styles.detailText}>{incident.assignedTo}</Text>
-                </View>
-              </View>
-
-              <View style={styles.incidentFooter}>
-                <View style={styles.priorityContainer}>
-                  <Text style={styles.priorityLabel}>
-                    Prioridade: 
+          filteredIncidents.map((incident) => {
+            const priorityIcon = getPriorityIcon(incident.priority);
+            const statusIcon = getStatusIcon(incident.status);
+            
+            return (
+              <TouchableOpacity
+                key={incident.id}
+                style={styles.incidentCard}
+                onPress={() => handleIncidentPress(incident.id)}
+                activeOpacity={0.7}
+              >
+                <View style={styles.incidentHeader}>
+                  <View style={styles.incidentTypeContainer}>
+                    {renderIcon(priorityIcon.iconSet, priorityIcon.icon, 14, priorityIcon.color)}
+                    <Text style={styles.incidentType}>{incident.type}</Text>
+                  </View>
+                  <View style={styles.statusContainer}>
+                    {renderIcon('Ionicons', statusIcon.icon, 12, statusIcon.color)}
                     <Text style={[
-                      styles.priorityValue,
-                      { color: getPriorityColor(incident.priority) }
+                      styles.statusText,
+                      { color: statusIcon.color }
                     ]}>
-                      {incident.priority === 'high' ? ' Alta' : 
-                       incident.priority === 'medium' ? ' Média' : ' Baixa'}
+                      {incident.status}
                     </Text>
-                  </Text>
+                  </View>
                 </View>
-                <View style={styles.actionButtons}>
-                  <TouchableOpacity style={styles.viewButton}>
-                    <Text style={styles.viewButtonText}>Ver detalhes</Text>
-                  </TouchableOpacity>
+                
+                <View style={styles.incidentDetails}>
+                  <View style={styles.detailRow}>
+                    <View style={styles.detailIcon}>
+                      {renderIcon('Ionicons', 'location-outline', 16, Colors.muted)}
+                    </View>
+                    <Text style={styles.detailText} numberOfLines={2}>
+                      {incident.location}
+                    </Text>
+                  </View>
+                  <View style={styles.detailRow}>
+                    <View style={styles.detailIcon}>
+                      {renderIcon('Ionicons', 'time-outline', 16, Colors.muted)}
+                    </View>
+                    <Text style={styles.detailText}>{incident.time}</Text>
+                  </View>
+                  <View style={styles.detailRow}>
+                    <View style={styles.detailIcon}>
+                      {renderIcon('Ionicons', 'people-outline', 16, Colors.muted)}
+                    </View>
+                    <Text style={styles.detailText}>{incident.assignedTo}</Text>
+                  </View>
                 </View>
-              </View>
-            </TouchableOpacity>
-          ))
+
+                <View style={styles.incidentFooter}>
+                  <View style={styles.priorityContainer}>
+                    <Text style={styles.priorityLabel}>
+                      Prioridade: 
+                      <Text style={[
+                        styles.priorityValue,
+                        { color: priorityIcon.color }
+                      ]}>
+                        {incident.priority === 'high' ? ' Alta' : 
+                         incident.priority === 'medium' ? ' Média' : ' Baixa'}
+                      </Text>
+                    </Text>
+                  </View>
+                  <View style={styles.actionButtons}>
+                    <TouchableOpacity style={styles.viewButton}>
+                      {renderIcon('Ionicons', 'chevron-forward', 16, Colors.background)}
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            );
+          })
         ) : (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyIcon}>📭</Text>
+            {renderIcon('Ionicons', 'document-outline', 80, Colors.muted)}
             <Text style={styles.emptyTitle}>Nenhuma ocorrência encontrada</Text>
             <Text style={styles.emptyText}>
               Tente mudar os filtros ou criar uma nova ocorrência
@@ -194,8 +246,8 @@ export default function IncidentsScreen() {
       </ScrollView>
 
       {/* Floating Action Button */}
-      <TouchableOpacity style={styles.fab}>
-        <Text style={styles.fabIcon}>➕</Text>
+      <TouchableOpacity style={styles.fab} onPress={handleAddIncident}>
+        {renderIcon('Ionicons', 'add', 32, Colors.background)}
       </TouchableOpacity>
     </SafeAreaView>
   );
@@ -212,15 +264,35 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     backgroundColor: Colors.background,
   },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  titleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  titleIcon: {
+    marginRight: 12,
+  },
   title: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: Colors.primary,
-    marginBottom: 4,
+    color: Colors.foreground,
+    marginBottom: 2,
   },
   subtitle: {
     fontSize: 14,
     color: Colors.muted,
+  },
+  notificationButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.secondary,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   searchContainer: {
     flexDirection: 'row',
@@ -230,17 +302,30 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
+    gap: 12,
   },
-  searchIcon: {
-    fontSize: 20,
-    marginRight: 10,
-    color: Colors.muted,
+  searchInputContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.secondary,
+    borderRadius: 12,
+    paddingHorizontal: 15,
+    paddingVertical: 12,
+    gap: 10,
   },
   searchInput: {
     flex: 1,
     fontSize: 16,
     color: Colors.foreground,
-    paddingVertical: 8,
+  },
+  filterButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: Colors.secondary,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   filtersContainer: {
     backgroundColor: Colors.background,
@@ -250,13 +335,16 @@ const styles = StyleSheet.create({
   filtersContent: {
     paddingHorizontal: 20,
     paddingVertical: 12,
+    gap: 8,
   },
-  filterButton: {
+  filterPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: 10,
     borderRadius: 20,
     backgroundColor: Colors.secondary,
-    marginRight: 8,
+    gap: 6,
   },
   filterButtonActive: {
     backgroundColor: Colors.primary,
@@ -264,6 +352,7 @@ const styles = StyleSheet.create({
   filterText: {
     fontSize: 14,
     color: Colors.foregroundLight,
+    fontWeight: '500',
   },
   filterTextActive: {
     color: Colors.background,
@@ -293,29 +382,28 @@ const styles = StyleSheet.create({
   incidentHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginBottom: 16,
   },
   incidentTypeContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-  },
-  priorityDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    marginRight: 10,
+    gap: 8,
   },
   incidentType: {
     fontSize: 18,
     fontWeight: 'bold',
     color: Colors.foreground,
   },
-  statusBadge: {
-    paddingHorizontal: 12,
+  statusContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.secondary + '20',
+    paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: 12,
+    gap: 4,
   },
   statusText: {
     fontSize: 12,
@@ -327,13 +415,11 @@ const styles = StyleSheet.create({
   detailRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 12,
   },
   detailIcon: {
-    fontSize: 16,
-    marginRight: 10,
-    color: Colors.muted,
     width: 24,
+    marginRight: 10,
   },
   detailText: {
     fontSize: 14,
@@ -364,29 +450,22 @@ const styles = StyleSheet.create({
   },
   viewButton: {
     backgroundColor: Colors.primary,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  viewButtonText: {
-    color: Colors.background,
-    fontSize: 13,
-    fontWeight: '600',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   emptyState: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 60,
-  },
-  emptyIcon: {
-    fontSize: 64,
-    marginBottom: 20,
-    color: Colors.muted,
+    paddingVertical: 80,
   },
   emptyTitle: {
     fontSize: 20,
     fontWeight: '600',
     color: Colors.foreground,
+    marginTop: 20,
     marginBottom: 8,
     textAlign: 'center',
   },
@@ -411,9 +490,5 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 8,
-  },
-  fabIcon: {
-    fontSize: 28,
-    color: Colors.background,
   },
 });
